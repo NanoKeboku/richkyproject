@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator Algoritma Followers</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b; /* Zinc 950 - Sangat Gelap */
+            color: white;
+            overflow: hidden; 
+        }
+        .font-mono-cool {
+            font-family: 'Orbitron', monospace;
+        }
+        .bar-grafik {
+            transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+        }
+        /* Custom Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            margin-top: -12px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #27272a;
+            border-radius: 4px;
+        }
+        /* Neon Colors */
+        .neon-cyan { color: #00f2fe; text-shadow: 0 0 10px rgba(0,242,254,0.5); }
+        .bg-neon-cyan { background-color: #00f2fe; box-shadow: 0 0 20px rgba(0,242,254,0.5); }
+        .neon-pink { color: #fe0979; text-shadow: 0 0 10px rgba(254,9,121,0.5); }
+        .bg-neon-pink { background-color: #fe0979; box-shadow: 0 0 20px rgba(254,9,121,0.5); }
+    </style>
+</head>
+<body class="flex flex-col h-screen p-4 sm:p-6">
+
+    <header class="text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            SIMULATOR ALGORITMA <span class="neon-cyan">T</span><span class="neon-pink">IKTOK</span>
+        </h1>
+        <p class="text-zinc-400 mt-2 text-sm md:text-base">Menganalisis Proyeksi 30 Hari: Linear vs Eksponensial</p>
+    </header>
+
+    <main class="flex-1 flex gap-4 md:gap-8 max-h-full min-h-0 relative">
+        
+        <!-- Kolom AGENCY A (Linear) -->
+        <div class="flex-1 bg-zinc-900 rounded-2xl p-4 flex flex-col border border-zinc-800 shadow-2xl relative overflow-hidden">
+            <div class="text-center z-10">
+                <h2 class="text-xl font-bold neon-cyan">AGENCY A (JALUR LINEAR)</h2>
+                <p class="text-zinc-300 text-sm">Garansi +5.000 Followers / Hari</p>
+                <div class="mt-4">
+                    <p class="text-xs text-zinc-500 uppercase tracking-widest">Total Followers:</p>
+                    <p id="total-a" class="text-2xl md:text-4xl font-mono-cool font-bold text-white mt-1">0</p>
+                </div>
+            </div>
+            
+            <div class="flex-1 relative mt-8 flex items-end justify-center border-b-2 border-zinc-700 pb-1">
+                <div id="bar-a" class="bar-grafik bg-neon-cyan w-24 md:w-32" style="height: 0%;"></div>
+                <div id="crown-a" class="absolute top-0 text-5xl hidden animate-bounce">🔥</div>
+            </div>
+        </div>
+
+        <!-- Kolom AGENCY B (Eksponensial) -->
+        <div class="flex-1 bg-zinc-900 rounded-2xl p-4 flex flex-col border border-zinc-800 shadow-2xl relative overflow-hidden">
+            <div class="text-center z-10">
+                <h2 class="text-xl font-bold neon-pink">AGENCY B (JALUR VIRAL)</h2>
+                <p class="text-zinc-300 text-sm">+30% Tiap Hari (Mulai dari 100)</p>
+                <div class="mt-4">
+                    <p class="text-xs text-zinc-500 uppercase tracking-widest">Total Followers:</p>
+                    <p id="total-b" class="text-2xl md:text-4xl font-mono-cool font-bold text-white mt-1">0</p>
+                </div>
+            </div>
+            
+            <div class="flex-1 relative mt-8 flex items-end justify-center border-b-2 border-zinc-700 pb-1">
+                <div id="bar-b" class="bar-grafik bg-neon-pink w-24 md:w-32" style="height: 0%;"></div>
+                <div id="crown-b" class="absolute top-0 text-5xl hidden animate-bounce">🚀</div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="mt-6 bg-zinc-900 p-6 rounded-2xl border border-zinc-800 shadow-2xl">
+        <div class="flex justify-between items-center mb-4">
+            <span class="text-zinc-500 font-semibold">Start</span>
+            <span id="day-display" class="text-3xl font-black text-white font-mono-cool tracking-wider bg-black px-6 py-2 rounded-lg border border-zinc-700">HARI KE-1</span>
+            <span class="text-zinc-500 font-semibold">Hari 30</span>
+        </div>
+        <!-- Max diganti jadi 30 sesuai kontrak 1 Bulan -->
+        <input type="range" id="day-slider" min="1" max="30" value="1" step="1" oninput="updateDashboard(this.value)">
+        <p class="text-center text-zinc-600 text-xs mt-4 italic">*Geser pelan-pelan. Perhatikan siapa yang menyalip di minggu terakhir!</p>
+    </footer>
+
+    <script>
+        const slider = document.getElementById('day-slider');
+        const dayDisplay = document.getElementById('day-display');
+        
+        const totalA_El = document.getElementById('total-a');
+        const barA_El = document.getElementById('bar-a');
+        const crownA = document.getElementById('crown-a');
+        
+        const totalB_El = document.getElementById('total-b');
+        const barB_El = document.getElementById('bar-b');
+        const crownB = document.getElementById('crown-b');
+
+        // Parameter Baru
+        const PERTAMBAHAN_A = 5000;
+        const MODAL_AWAL_B = 100;
+        const RATE_B = 1.30; // Nambah 30%
+        
+        // Nilai maksimal untuk skala grafik (Hari ke 30 Agency B = ~262.000)
+        const MAX_Y_VALUE = 265000; 
+
+        function formatAngka(number) {
+            return new Intl.NumberFormat('id-ID').format(number);
+        }
+
+        function updateDashboard(day) {
+            dayDisplay.innerText = `HARI KE-${day}`;
+
+            // Kalkulasi
+            let totalA = day * PERTAMBAHAN_A;
+            // Eksponensial: Modal * (1 + persentase)^hari
+            let totalB = Math.floor(MODAL_AWAL_B * Math.pow(RATE_B, day));
+
+            // Update Teks
+            totalA_El.innerText = formatAngka(totalA);
+            totalB_El.innerText = formatAngka(totalB);
+
+            // Update Tinggi Bar
+            let heightA = Math.max((totalA / MAX_Y_VALUE) * 100, 1);
+            let heightB = Math.max((totalB / MAX_Y_VALUE) * 100, 0.5);
+
+            barA_El.style.height = `${heightA}%`;
+            barB_El.style.height = `${heightB}%`;
+
+            // Logika Pemenang
+            if (totalA > totalB) {
+                totalA_El.style.color = '#00f2fe';
+                totalB_El.style.color = 'white';
+                barB_El.style.backgroundColor = '#3f3f46'; // Warna redup
+                barB_El.style.boxShadow = 'none';
+                
+                crownA.classList.remove('hidden');
+                crownB.classList.add('hidden');
+            } else {
+                totalB_El.style.color = '#fe0979';
+                totalA_El.style.color = 'white';
+                barB_El.style.backgroundColor = '#fe0979'; // Nyala lagi
+                barB_El.style.boxShadow = '0 0 20px rgba(254,9,121,0.5)';
+                
+                crownB.classList.remove('hidden');
+                crownA.classList.add('hidden');
+            }
+        }
+
+        updateDashboard(1);
+    </script>
+</body>
+</html>
